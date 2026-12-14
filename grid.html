@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Zeichenraster mit Excel-Koordinaten & Download</title>
+    <title>Zeichenraster mit Excel-Koordinaten, Zellen-IDs & Druck</title>
     <style>
       :root {
         --primary: #2563eb;
@@ -32,10 +32,10 @@
       }
       header {
         background: var(--bg-panel);
-        padding: 10px 16px;
+        padding: 10px 14px;
         display: flex;
         flex-wrap: wrap;
-        gap: 10px;
+        gap: 8px;
         align-items: center;
         border-bottom: 1px solid var(--border);
         z-index: 10;
@@ -43,7 +43,7 @@
       .group {
         display: flex;
         align-items: center;
-        gap: 6px;
+        gap: 5px;
         padding-right: 10px;
         border-right: 1px solid var(--border);
       }
@@ -51,7 +51,7 @@
         border-right: none;
       }
       label {
-        font-size: 0.85rem;
+        font-size: 0.82rem;
         font-weight: 600;
         color: #cbd5e1;
       }
@@ -60,11 +60,15 @@
         background: #475569;
         color: white;
         border: none;
-        padding: 6px 10px;
+        padding: 6px 9px;
         border-radius: 5px;
         cursor: pointer;
-        font-size: 0.85rem;
+        font-size: 0.82rem;
         font-weight: 500;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
       }
       button:hover,
       .upload-btn:hover {
@@ -84,21 +88,21 @@
       }
       input[type="color"] {
         border: none;
-        width: 28px;
-        height: 28px;
+        width: 26px;
+        height: 26px;
         border-radius: 4px;
         cursor: pointer;
         background: none;
         padding: 0;
       }
       .val {
-        min-width: 48px;
+        min-width: 46px;
         text-align: center;
         font-weight: bold;
         background: var(--bg-dark);
-        padding: 4px 6px;
+        padding: 4px 5px;
         border-radius: 4px;
-        font-size: 0.8rem;
+        font-size: 0.78rem;
       }
       main {
         flex: 1;
@@ -131,57 +135,99 @@
         font-size: 1.1rem;
         text-align: center;
       }
+
+      #print-area {
+        display: none;
+      }
+      @media print {
+        body {
+          background: white;
+          height: auto;
+          overflow: visible;
+        }
+        header,
+        main {
+          display: none !important;
+        }
+        #print-area {
+          display: flex !important;
+          justify-content: center;
+          align-items: center;
+          width: 100%;
+        }
+        #print-area img {
+          max-width: 100%;
+          max-height: 98vh;
+          object-fit: contain;
+        }
+      }
     </style>
   </head>
   <body>
     <header>
       <div class="group">
+        <a href="index.html" class="upload-btn" title="Zurück zur Hilfe">❓</a>
         <label class="upload-btn"
-          >📁 Bild wählen<input
+          >📁 Bild<input
             type="file"
             id="file-input"
             accept=".png,.jpg,.jpeg,.webp"
         /></label>
       </div>
       <div class="group">
-        <label>Ansicht:</label>
-        <button id="btn-horiz" class="active">Horizontal</button>
-        <button id="btn-vert">Vertikal</button>
+        <button id="btn-horiz" class="active" title="Horizontale Ansicht">
+          Horizontal
+        </button>
+        <button id="btn-vert" title="Vertikale Ansicht">Vertikal</button>
       </div>
       <div class="group">
         <button id="btn-grid" class="active">Gitter: AN</button>
-        <label style="margin-left: 4px">Farbe:</label>
         <input
           type="color"
           id="grid-color"
           value="#ef4444"
           title="Gitterfarbe wählen"
         />
-        <label style="margin-left: 4px">Dicke:</label>
         <button id="t-minus">-</button><span class="val" id="t-val">1.5 px</span
         ><button id="t-plus">+</button>
       </div>
       <div class="group">
-        <label>Breite:</label>
+        <button
+          id="btn-cell-labels"
+          title="Koordinaten (A1, B2...) direkt in die Zellen schreiben"
+        >
+          Zellen-IDs: AUS
+        </button>
+        <input
+          type="color"
+          id="label-color"
+          value="#ef4444"
+          title="Farbe der Zellen-IDs wählen"
+        />
+      </div>
+      <div class="group">
+        <label>B:</label>
         <button id="w-minus">-</button><span class="val" id="w-val">2.0 cm</span
         ><button id="w-plus">+</button>
-        <label style="margin-left: 4px">Höhe:</label>
+        <label style="margin-left: 3px">H:</label>
         <button id="h-minus">-</button><span class="val" id="h-val">2.0 cm</span
         ><button id="h-plus">+</button>
       </div>
       <div class="group">
-        <label>Zoom:</label>
-        <button id="z-out">🔍 -</button><span class="val" id="z-val">100%</span
-        ><button id="z-in">🔍 +</button>
+        <button id="z-out">🔍-</button><span class="val" id="z-val">100%</span
+        ><button id="z-in">🔍+</button>
         <button id="z-reset">Reset</button>
       </div>
       <div class="group">
         <button
           id="btn-download"
           class="download-btn"
-          title="Bild mit Gitter und Koordinaten speichern"
+          title="Als PNG herunterladen"
         >
           💾 Speichern
+        </button>
+        <button id="btn-print" title="Kombiniertes Bild direkt drucken">
+          🖨️ Drucken
         </button>
       </div>
     </header>
@@ -195,6 +241,8 @@
         <canvas id="grid-canvas"></canvas>
       </div>
     </main>
+
+    <div id="print-area"><img id="print-img" alt="Druckvorlage" /></div>
     <script>
       const $ = (id) => document.getElementById(id);
       const imgCanvas = $("image-canvas"),
@@ -208,12 +256,14 @@
         loaded: false,
         mode: "horiz",
         grid: true,
+        cellLabels: false,
         wCm: 2.0,
         hCm: 2.0,
         zoom: 1.0,
         natW: 0,
         natH: 0,
         color: "#ef4444",
+        labelColor: "#ef4444",
         thickness: 1.5,
       };
 
@@ -285,7 +335,7 @@
         const stepX = state.wCm * PX_PER_CM * state.zoom;
         const stepY = state.hCm * PX_PER_CM * state.zoom;
 
-        gridCtx.fillStyle = "rgba(15, 23, 42, 0.92)";
+        gridCtx.fillStyle = "#0f172a";
         gridCtx.fillRect(0, 0, gridCanvas.width, RULER);
         gridCtx.fillRect(0, imgH + RULER, gridCanvas.width, RULER);
         gridCtx.fillRect(0, RULER, RULER, imgH);
@@ -335,31 +385,63 @@
           }
           row++;
         }
+
+        if (state.cellLabels) {
+          const fontSize = Math.max(
+            10,
+            Math.min(15, Math.floor(Math.min(stepX, stepY) * 0.25)),
+          );
+          gridCtx.font = `bold ${fontSize}px system-ui, sans-serif`;
+          gridCtx.textAlign = "left";
+          gridCtx.textBaseline = "top";
+          gridCtx.fillStyle = state.labelColor;
+
+          let cIdx = 0;
+          for (let x = 0; x < imgW; x += stepX) {
+            const cellW = Math.min(stepX, imgW - x);
+            let rIdx = 1;
+            for (let y = 0; y < imgH; y += stepY) {
+              const cellH = Math.min(stepY, imgH - y);
+              if (cellW > 20 && cellH > 15) {
+                const cellText = getColName(cIdx) + rIdx;
+                gridCtx.fillText(cellText, RULER + x + 4, RULER + y + 3);
+              }
+              rIdx++;
+            }
+            cIdx++;
+          }
+        }
       }
 
-      $("btn-download").onclick = () => {
-        if (!state.loaded) {
-          alert("Bitte lade zuerst ein Bild hoch.");
-          return;
-        }
+      function createCombinedDataURL() {
         const exportCanvas = document.createElement("canvas");
         exportCanvas.width = gridCanvas.width;
         exportCanvas.height = gridCanvas.height;
         const ctx = exportCanvas.getContext("2d");
 
-        ctx.fillStyle = "#0f172a";
-        ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
-
         const imgW = exportCanvas.width - RULER * 2;
         const imgH = exportCanvas.height - RULER * 2;
+
         ctx.drawImage(imgCanvas, RULER, RULER, imgW, imgH);
 
         ctx.drawImage(gridCanvas, 0, 0);
 
+        return exportCanvas.toDataURL("image/png");
+      }
+
+      $("btn-download").onclick = () => {
+        if (!state.loaded) return alert("Bitte lade zuerst ein Bild hoch.");
         const link = document.createElement("a");
         link.download = "zeichenraster-vorlage.png";
-        link.href = exportCanvas.toDataURL("image/png");
+        link.href = createCombinedDataURL();
         link.click();
+      };
+
+      $("btn-print").onclick = () => {
+        if (!state.loaded) return alert("Bitte lade zuerst ein Bild hoch.");
+        const printImg = $("print-img");
+        printImg.onload = () => window.print();
+        printImg.src = createCombinedDataURL();
       };
 
       function resetZoom() {
@@ -387,10 +469,24 @@
         updateView();
       };
 
+      $("btn-cell-labels").onclick = () => {
+        state.cellLabels = !state.cellLabels;
+        $("btn-cell-labels").textContent = state.cellLabels
+          ? "Zellen-IDs: AN"
+          : "Zellen-IDs: AUS";
+        $("btn-cell-labels").classList.toggle("active", state.cellLabels);
+        updateView();
+      };
+
       $("grid-color").oninput = (e) => {
         state.color = e.target.value;
         updateView();
       };
+      $("label-color").oninput = (e) => {
+        state.labelColor = e.target.value;
+        updateView();
+      };
+
       $("t-minus").onclick = () => {
         if (state.thickness > 0.5) {
           state.thickness = +(state.thickness - 0.5).toFixed(1);
