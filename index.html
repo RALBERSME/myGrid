@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Zeichenraster-Tool – Einführung & Anleitung</title>
+    <style>
+      :root {
+        --primary: #2563eb;
+        --primary-hover: #1d4ed8;
+        --success: #16a34a;
+        --bg-dark: #0f172a;
+        --bg-card: #1e293b;
+        --bg-accent: #334155;
+        --text-main: #f8fafc;
+        --text-muted: #cbd5e1;
+        --border: #334155;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+      }
+
+      body {
+        background-color: var(--bg-dark);
+        color: var(--text-main);
+        line-height: 1.6;
+        background-image: radial-gradient(#1e293b 1.5px, transparent 1.5px);
+        background-size: 24px 24px;
+      }
+
+      .container {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 40px 20px 80px;
+      }
+
+      header.hero {
+        text-align: center;
+        padding: 50px 25px;
+        background: linear-gradient(145deg, #1e293b, #0f172a);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        margin-bottom: 40px;
+      }
+
+      .badge {
+        display: inline-block;
+        background: rgba(37, 99, 235, 0.2);
+        color: #60a5fa;
+        border: 1px solid rgba(37, 99, 235, 0.4);
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-bottom: 16px;
+      }
+
+      h1 {
+        font-size: 2.3rem;
+        margin-bottom: 16px;
+        letter-spacing: -0.02em;
+      }
+
+      .subtitle {
+        font-size: 1.1rem;
+        color: var(--text-muted);
+        max-width: 680px;
+        margin: 0 auto 30px;
+      }
+
+      .cta-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background-color: var(--primary);
+        color: white;
+        text-decoration: none;
+        font-size: 1.1rem;
+        font-weight: 600;
+        padding: 14px 28px;
+        border-radius: 10px;
+        transition:
+          transform 0.15s ease,
+          background-color 0.2s ease,
+          box-shadow 0.2s ease;
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+      }
+
+      .cta-btn:hover {
+        background-color: var(--primary-hover);
+        transform: translateY(-2px);
+        box-shadow: 0 12px 24px rgba(37, 99, 235, 0.45);
+      }
+
+      h2 {
+        font-size: 1.5rem;
+        margin: 40px 0 20px;
+        padding-bottom: 8px;
+        border-bottom: 2px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 16px;
+        margin-bottom: 40px;
+      }
+
+      .step-card {
+        background-color: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+        position: relative;
+      }
+
+      .step-num {
+        width: 30px;
+        height: 30px;
+        background: var(--primary);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 0.9rem;
+        margin-bottom: 12px;
+      }
+
+      .step-card h3 {
+        font-size: 1.05rem;
+        margin-bottom: 8px;
+      }
+
+      .step-card p {
+        font-size: 0.92rem;
+        color: var(--text-muted);
+      }
+
+      .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+      }
+
+      .feature-item {
+        background-color: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 22px;
+        transition: border-color 0.2s;
+      }
+
+      .feature-item:hover {
+        border-color: #60a5fa;
+      }
+
+      .feature-icon {
+        font-size: 1.6rem;
+        margin-bottom: 10px;
+        display: block;
+      }
+
+      .feature-item h3 {
+        font-size: 1.1rem;
+        margin-bottom: 8px;
+        color: #fff;
+      }
+
+      .feature-item p {
+        font-size: 0.94rem;
+        color: var(--text-muted);
+      }
+
+      .privacy-box {
+        margin-top: 40px;
+        background: rgba(22, 163, 74, 0.12);
+        border: 1px solid rgba(22, 163, 74, 0.4);
+        border-radius: 12px;
+        padding: 20px 24px;
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+      }
+
+      .privacy-box span {
+        font-size: 1.5rem;
+      }
+
+      .privacy-box h4 {
+        color: #4ade80;
+        margin-bottom: 4px;
+        font-size: 1rem;
+      }
+
+      .privacy-box p {
+        font-size: 0.92rem;
+        color: var(--text-muted);
+      }
+
+      .bottom-cta {
+        text-align: center;
+        margin-top: 50px;
+      }
+
+      kbd {
+        background: var(--bg-accent);
+        border: 1px solid #64748b;
+        border-radius: 4px;
+        padding: 2px 6px;
+        font-size: 0.82rem;
+        font-family: monospace;
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header class="hero">
+        <div class="badge">Kostenloses Zeichen- & Raster-Werkzeug</div>
+        <h1>Willkommen beim Zeichenraster-Viewer</h1>
+        <p class="subtitle">
+          Übertrage deine Vorlagen präzise und mühelos auf Papier oder Leinwand.
+          Lege ein individuell anpassbares Koordinaten-Gitter über deine eigenen
+          Bilder, zoome in feinste Details und speichere deine fertige
+          Zeichenvorlage ab.
+        </p>
+        <a href="grid.html" class="cta-btn"
+          >🎨 Jetzt Zeichenraster starten &rarr;</a
+        >
+      </header>
+
+      <h2>
+        <img src="Images/honeybee.png" width="80px" height="80px" />So
+        funktioniert's in 4 Schritten
+      </h2>
+      <div class="steps">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <h3>Bild hochladen</h3>
+          <p>
+            Klicke oben links auf <kbd>📁 Bild wählen</kbd> und öffne eine PNG-,
+            JPG- oder WEBP-Datei direkt von deinem Gerät.
+          </p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <h3>Ansicht ausrichten</h3>
+          <p>
+            Wähle zwischen <strong>Horizontal</strong> (passt sich der Breite
+            an) oder <strong>Vertikal</strong> (passt sich der Höhe an), um das
+            gesamte Bild zu sehen.
+          </p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <h3>Raster anpassen</h3>
+          <p>
+            Stelle Kästchenbreite, Kästchenhöhe, Farbe und Linienstärke exakt so
+            ein, wie du sie auf deinem Zeichenblatt benötigst.
+          </p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">4</div>
+          <h3>Abzeichnen & Speichern</h3>
+          <p>
+            Zoome nah an einzelne Quadrate heran oder lade die Vorlage inkl.
+            Excel-Koordinaten über <kbd>💾 Speichern</kbd> herunter.
+          </p>
+        </div>
+      </div>
+
+      <h2>
+        <img src="Images/functions.png" width="80px" height="80px" />Alle
+        Werkzeuge & Funktionen im Überblick
+      </h2>
+      <div class="features-grid">
+        <div class="feature-item">
+          <span class="feature-icon">📐</span>
+          <h3>Flexible Gittergröße (Standard: 2 × 2 cm)</h3>
+          <p>
+            Das Raster startet standardmäßig mit
+            <strong>2,0 cm × 2,0 cm</strong> großen Quadraten. Über die Buttons
+            <kbd>-</kbd> und <kbd>+</kbd> bei <strong>Breite</strong> und
+            <strong>Höhe</strong> kannst du die Kästchen unabhängig voneinander
+            in 0,5-cm-Schritten vergrößern oder verkleinern. Mit
+            <kbd>Gitter: AN/AUS</kbd> blendest du die Linien jederzeit ein oder
+            aus.
+          </p>
+        </div>
+
+        <div class="feature-item">
+          <span class="feature-icon">🧭</span>
+          <h3>Excel-Koordinaten an allen 4 Seiten</h3>
+          <p>
+            Damit du beim Abzeichnen nie in der Zeile verrutschst, umrahmt eine
+            dunkle Koordinatenleiste das gesamte Bild: Oben und unten stehen
+            Spaltenbuchstaben (<strong>A, B, C …</strong>), links und rechts die
+            Zeilennummern (<strong>1, 2, 3 …</strong>). So findest du jedes
+            Kästchen (z. B. <em>C4</em>) sofort wieder.
+          </p>
+        </div>
+
+        <div class="feature-item">
+          <span class="feature-icon">🎨</span>
+          <h3>Freie Farb- & Linienstärkenwahl</h3>
+          <p>
+            Ein rotes Gitter ist auf einem roten Motiv schwer zu erkennen.
+            Klicke auf das Farbfeld neben <strong>Farbe</strong>, um jeden
+            beliebigen Farbton auszuwählen. Über <strong>Dicke</strong> passt du
+            die Linienstärke fein zwischen <strong>0,5 px</strong> und
+            <strong>8,0 px</strong> an.
+          </p>
+        </div>
+
+        <div class="feature-item">
+          <span class="feature-icon">🔍</span>
+          <h3>Detail-Zoom bis 600 %</h3>
+          <p>
+            Mit <kbd>🔍 +</kbd> und <kbd>🔍 -</kbd> vergrößerst du das Bild
+            stufenweise bis auf <strong>600 %</strong>, um einzelne Kästchen
+            bildschirmfüllend zu betrachten. Das Gitter wächst proportional mit
+            und bleibt gestochen scharf. <kbd>Reset</kbd> setzt die Ansicht
+            sofort auf 100 % zurück.
+          </p>
+        </div>
+
+        <div class="feature-item">
+          <span class="feature-icon">↔️</span>
+          <h3>Horizontale & Vertikale Ansicht</h3>
+          <p>
+            Je nach Format deines Bildes (Querformat oder Hochformat) kannst du
+            per Klick umschalten, ob das Bild die volle Breite oder die volle
+            Höhe deines Browserfensters ausfüllen soll.
+          </p>
+        </div>
+
+        <div class="feature-item">
+          <span class="feature-icon">💾</span>
+          <h3>Komplett-Download als PNG</h3>
+          <p>
+            Über den grünen Button <kbd>💾 Speichern</kbd> wird dein Bild
+            zusammen mit dem eingestellten Gitter und allen vier Buchstaben- und
+            Zahlenleisten als fertige Bilddatei
+            (<code>zeichenraster-vorlage.png</code>) auf deinen Computer
+            heruntergeladen.
+          </p>
+        </div>
+      </div>
+
+      <div class="privacy-box">
+        <span>🔒</span>
+        <div>
+          <h4>100 % lokal & sicher – Deine Bilder bleiben auf deinem Gerät</h4>
+          <p>
+            Diese Anwendung arbeitet vollständig in deinem Browser. Deine
+            hochgeladenen Bilder werden zu keinem Zeitpunkt an einen Server
+            übertragen oder gespeichert.
+          </p>
+        </div>
+      </div>
+
+      <div class="bottom-cta">
+        <a href="grid.html" class="cta-btn">
+          Alles klar – Jetzt zur Arbeitsfläche &rarr;</a
+        >
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          window.location.href = "grid.html";
+        }
+      });
+    </script>
+  </body>
+</html>

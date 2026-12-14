@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Zeichenraster mit Excel-Koordinaten & Download</title>
+    <style>
+      :root {
+        --primary: #2563eb;
+        --success: #16a34a;
+        --bg-dark: #1e293b;
+        --bg-panel: #334155;
+        --text: #f8fafc;
+        --border: #475569;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+      }
+      body {
+        background: var(--bg-dark);
+        color: var(--text);
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        overflow: hidden;
+      }
+      header {
+        background: var(--bg-panel);
+        padding: 10px 16px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        border-bottom: 1px solid var(--border);
+        z-index: 10;
+      }
+      .group {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding-right: 10px;
+        border-right: 1px solid var(--border);
+      }
+      .group:last-child {
+        border-right: none;
+      }
+      label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #cbd5e1;
+      }
+      button,
+      .upload-btn {
+        background: #475569;
+        color: white;
+        border: none;
+        padding: 6px 10px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 0.85rem;
+        font-weight: 500;
+      }
+      button:hover,
+      .upload-btn:hover {
+        background: #64748b;
+      }
+      button.active {
+        background: var(--primary);
+      }
+      button.download-btn {
+        background: var(--success);
+      }
+      button.download-btn:hover {
+        background: #15803d;
+      }
+      input[type="file"] {
+        display: none;
+      }
+      input[type="color"] {
+        border: none;
+        width: 28px;
+        height: 28px;
+        border-radius: 4px;
+        cursor: pointer;
+        background: none;
+        padding: 0;
+      }
+      .val {
+        min-width: 48px;
+        text-align: center;
+        font-weight: bold;
+        background: var(--bg-dark);
+        padding: 4px 6px;
+        border-radius: 4px;
+        font-size: 0.8rem;
+      }
+      main {
+        flex: 1;
+        overflow: auto;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 40px;
+        position: relative;
+        background-image: radial-gradient(#334155 1px, transparent 1px);
+        background-size: 20px 20px;
+      }
+      #wrapper {
+        position: relative;
+        display: none;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        background: white;
+      }
+      #image-canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      #grid-canvas {
+        position: absolute;
+        pointer-events: none;
+      }
+      #placeholder {
+        color: #94a3b8;
+        font-size: 1.1rem;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="group">
+        <label class="upload-btn"
+          >📁 Bild wählen<input
+            type="file"
+            id="file-input"
+            accept=".png,.jpg,.jpeg,.webp"
+        /></label>
+      </div>
+      <div class="group">
+        <label>Ansicht:</label>
+        <button id="btn-horiz" class="active">Horizontal</button>
+        <button id="btn-vert">Vertikal</button>
+      </div>
+      <div class="group">
+        <button id="btn-grid" class="active">Gitter: AN</button>
+        <label style="margin-left: 4px">Farbe:</label>
+        <input
+          type="color"
+          id="grid-color"
+          value="#ef4444"
+          title="Gitterfarbe wählen"
+        />
+        <label style="margin-left: 4px">Dicke:</label>
+        <button id="t-minus">-</button><span class="val" id="t-val">1.5 px</span
+        ><button id="t-plus">+</button>
+      </div>
+      <div class="group">
+        <label>Breite:</label>
+        <button id="w-minus">-</button><span class="val" id="w-val">2.0 cm</span
+        ><button id="w-plus">+</button>
+        <label style="margin-left: 4px">Höhe:</label>
+        <button id="h-minus">-</button><span class="val" id="h-val">2.0 cm</span
+        ><button id="h-plus">+</button>
+      </div>
+      <div class="group">
+        <label>Zoom:</label>
+        <button id="z-out">🔍 -</button><span class="val" id="z-val">100%</span
+        ><button id="z-in">🔍 +</button>
+        <button id="z-reset">Reset</button>
+      </div>
+      <div class="group">
+        <button
+          id="btn-download"
+          class="download-btn"
+          title="Bild mit Gitter und Koordinaten speichern"
+        >
+          💾 Speichern
+        </button>
+      </div>
+    </header>
+
+    <main id="viewport">
+      <div id="placeholder">
+        Bitte wähle oben ein Bild (.jpg, .png) von deinem Computer aus.
+      </div>
+      <div id="wrapper">
+        <canvas id="image-canvas"></canvas>
+        <canvas id="grid-canvas"></canvas>
+      </div>
+    </main>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const imgCanvas = $("image-canvas"),
+        gridCanvas = $("grid-canvas");
+      const imgCtx = imgCanvas.getContext("2d"),
+        gridCtx = gridCanvas.getContext("2d");
+      const PX_PER_CM = 37.7952755906;
+      const RULER = 30;
+
+      let state = {
+        loaded: false,
+        mode: "horiz",
+        grid: true,
+        wCm: 2.0,
+        hCm: 2.0,
+        zoom: 1.0,
+        natW: 0,
+        natH: 0,
+        color: "#ef4444",
+        thickness: 1.5,
+      };
+
+      function getColName(n) {
+        let s = "";
+        while (n >= 0) {
+          s = String.fromCharCode((n % 26) + 65) + s;
+          n = Math.floor(n / 26) - 1;
+        }
+        return s;
+      }
+
+      $("file-input").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file || !file.type.startsWith("image/")) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            state.natW = img.width;
+            state.natH = img.height;
+            state.loaded = true;
+            imgCanvas.width = img.width;
+            imgCanvas.height = img.height;
+            imgCtx.drawImage(img, 0, 0);
+            $("placeholder").style.display = "none";
+            $("wrapper").style.display = "block";
+            resetZoom();
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      function updateView() {
+        if (!state.loaded) return;
+        const vp = $("viewport");
+        const availW = vp.clientWidth - 90;
+        const availH = vp.clientHeight - 90;
+        const ratio = state.natW / state.natH;
+
+        let baseW = state.mode === "horiz" ? availW : availH * ratio;
+        let baseH = state.mode === "horiz" ? availW / ratio : availH;
+
+        const finalW = Math.round(baseW * state.zoom);
+        const finalH = Math.round(baseH * state.zoom);
+
+        const wrap = $("wrapper");
+        wrap.style.width = finalW + "px";
+        wrap.style.height = finalH + "px";
+
+        gridCanvas.style.top = -RULER + "px";
+        gridCanvas.style.left = -RULER + "px";
+        gridCanvas.width = finalW + RULER * 2;
+        gridCanvas.height = finalH + RULER * 2;
+
+        vp.style.alignItems =
+          finalH + RULER * 2 > availH ? "flex-start" : "center";
+        vp.style.justifyContent =
+          finalW + RULER * 2 > availW ? "flex-start" : "center";
+
+        drawGrid(finalW, finalH);
+      }
+
+      function drawGrid(imgW, imgH) {
+        gridCtx.clearRect(0, 0, gridCanvas.width, gridCanvas.height);
+        if (!state.grid || !state.loaded) return;
+
+        const stepX = state.wCm * PX_PER_CM * state.zoom;
+        const stepY = state.hCm * PX_PER_CM * state.zoom;
+
+        gridCtx.fillStyle = "rgba(15, 23, 42, 0.92)";
+        gridCtx.fillRect(0, 0, gridCanvas.width, RULER);
+        gridCtx.fillRect(0, imgH + RULER, gridCanvas.width, RULER);
+        gridCtx.fillRect(0, RULER, RULER, imgH);
+        gridCtx.fillRect(imgW + RULER, RULER, RULER, imgH);
+
+        gridCtx.beginPath();
+        gridCtx.strokeStyle = state.color;
+        gridCtx.lineWidth = state.thickness;
+
+        for (let x = stepX; x < imgW; x += stepX) {
+          gridCtx.moveTo(RULER + x, RULER);
+          gridCtx.lineTo(RULER + x, RULER + imgH);
+        }
+        for (let y = stepY; y < imgH; y += stepY) {
+          gridCtx.moveTo(RULER, RULER + y);
+          gridCtx.lineTo(RULER + imgW, RULER + y);
+        }
+        gridCtx.stroke();
+
+        gridCtx.lineWidth = state.thickness + 0.5;
+        gridCtx.strokeRect(RULER, RULER, imgW, imgH);
+
+        gridCtx.fillStyle = "#f8fafc";
+        gridCtx.font = "bold 12px system-ui, sans-serif";
+        gridCtx.textAlign = "center";
+        gridCtx.textBaseline = "middle";
+
+        let col = 0;
+        for (let x = 0; x < imgW; x += stepX) {
+          const cellW = Math.min(stepX, imgW - x);
+          if (cellW > 14) {
+            const centerX = RULER + x + cellW / 2;
+            const label = getColName(col);
+            gridCtx.fillText(label, centerX, RULER / 2);
+            gridCtx.fillText(label, centerX, RULER + imgH + RULER / 2);
+          }
+          col++;
+        }
+
+        let row = 1;
+        for (let y = 0; y < imgH; y += stepY) {
+          const cellH = Math.min(stepY, imgH - y);
+          if (cellH > 14) {
+            const centerY = RULER + y + cellH / 2;
+            gridCtx.fillText(row, RULER / 2, centerY);
+            gridCtx.fillText(row, RULER + imgW + RULER / 2, centerY);
+          }
+          row++;
+        }
+      }
+
+      $("btn-download").onclick = () => {
+        if (!state.loaded) {
+          alert("Bitte lade zuerst ein Bild hoch.");
+          return;
+        }
+        const exportCanvas = document.createElement("canvas");
+        exportCanvas.width = gridCanvas.width;
+        exportCanvas.height = gridCanvas.height;
+        const ctx = exportCanvas.getContext("2d");
+
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+
+        const imgW = exportCanvas.width - RULER * 2;
+        const imgH = exportCanvas.height - RULER * 2;
+        ctx.drawImage(imgCanvas, RULER, RULER, imgW, imgH);
+
+        ctx.drawImage(gridCanvas, 0, 0);
+
+        const link = document.createElement("a");
+        link.download = "zeichenraster-vorlage.png";
+        link.href = exportCanvas.toDataURL("image/png");
+        link.click();
+      };
+
+      function resetZoom() {
+        state.zoom = 1.0;
+        $("z-val").textContent = "100%";
+        updateView();
+      }
+
+      $("btn-horiz").onclick = () => {
+        state.mode = "horiz";
+        $("btn-horiz").classList.add("active");
+        $("btn-vert").classList.remove("active");
+        resetZoom();
+      };
+      $("btn-vert").onclick = () => {
+        state.mode = "vert";
+        $("btn-vert").classList.add("active");
+        $("btn-horiz").classList.remove("active");
+        resetZoom();
+      };
+      $("btn-grid").onclick = () => {
+        state.grid = !state.grid;
+        $("btn-grid").textContent = state.grid ? "Gitter: AN" : "Gitter: AUS";
+        $("btn-grid").classList.toggle("active", state.grid);
+        updateView();
+      };
+
+      $("grid-color").oninput = (e) => {
+        state.color = e.target.value;
+        updateView();
+      };
+      $("t-minus").onclick = () => {
+        if (state.thickness > 0.5) {
+          state.thickness = +(state.thickness - 0.5).toFixed(1);
+          $("t-val").textContent = state.thickness.toFixed(1) + " px";
+          updateView();
+        }
+      };
+      $("t-plus").onclick = () => {
+        if (state.thickness < 8.0) {
+          state.thickness = +(state.thickness + 0.5).toFixed(1);
+          $("t-val").textContent = state.thickness.toFixed(1) + " px";
+          updateView();
+        }
+      };
+
+      $("w-minus").onclick = () => {
+        if (state.wCm > 0.5) {
+          state.wCm = +(state.wCm - 0.5).toFixed(1);
+          $("w-val").textContent = state.wCm.toFixed(1) + " cm";
+          updateView();
+        }
+      };
+      $("w-plus").onclick = () => {
+        state.wCm = +(state.wCm + 0.5).toFixed(1);
+        $("w-val").textContent = state.wCm.toFixed(1) + " cm";
+        updateView();
+      };
+      $("h-minus").onclick = () => {
+        if (state.hCm > 0.5) {
+          state.hCm = +(state.hCm - 0.5).toFixed(1);
+          $("h-val").textContent = state.hCm.toFixed(1) + " cm";
+          updateView();
+        }
+      };
+      $("h-plus").onclick = () => {
+        state.hCm = +(state.hCm + 0.5).toFixed(1);
+        $("h-val").textContent = state.hCm.toFixed(1) + " cm";
+        updateView();
+      };
+
+      $("z-in").onclick = () => {
+        if (state.zoom < 6) {
+          state.zoom = +(state.zoom + 0.25).toFixed(2);
+          $("z-val").textContent = Math.round(state.zoom * 100) + "%";
+          updateView();
+        }
+      };
+      $("z-out").onclick = () => {
+        if (state.zoom > 0.25) {
+          state.zoom = +(state.zoom - 0.25).toFixed(2);
+          $("z-val").textContent = Math.round(state.zoom * 100) + "%";
+          updateView();
+        }
+      };
+      $("z-reset").onclick = resetZoom;
+      window.onresize = updateView;
+    </script>
+  </body>
+</html>
